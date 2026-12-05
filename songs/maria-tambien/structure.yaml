@@ -1,0 +1,60 @@
+# Maria También (Khruangbin) - section and part plan
+# Apply with:
+#   python3 tools/feedpak_structure.py <Maria También.feedpak> songs/maria-tambien/structure.yaml <out.feedpak>
+#
+# The original pack had one "intro" marker at bar 3 and the "noguitar" end marker, no parts.
+# Positions are measure numbers from the song's beat grid ("16+3" = measure 16, beat 4).
+# Like Two Fish and an Elephant, sections and parts that open with a pickup start on it,
+# and each part is one 2-bar cycle. Back-to-back sections with the same name are merged by
+# Section Practice into one group (e.g. the two descending_melody halves = 8 parts).
+#
+# Chords under the guitar: B pedal in the riffs and stabs; Bm - A - G - F# in the solo.
+# Strings 0 = low E. The "Maria, Maria" chants fall in the riff and chord-stab sections.
+
+phrase_arrangements: [lead, bass]
+
+sections:
+  - name: main_riff              # B-C#-D-E up the low E/A strings, F#-G hammer/pull trill (A string 9-10)
+    at: "3"                      # Bm chord hit on the downbeat, riff from the "and"
+    parts: ["5", "7", "9"]
+
+  - name: low_trill_riff         # same climb, trill moves down to E-F (A string 7-8);
+    at: "11"                     # 3 trill bars, then a run down the low E string
+    parts: ["13"]                # part 2 = last trill bar + the run, then 1.5 bars rest
+
+  - name: descending_melody      # single notes on the G/D/A strings, stepping down to the low E; bass doubles it
+    at: "16+3"                   # pickup D-C# on the G string
+    parts: ["18+3", "20+3", "22+3"]
+
+  - name: descending_melody
+    at: "24+3"
+    parts: ["26+3", "28+3", "30+3"]
+
+  - name: low_trill_riff         # 2 x 4 bars (3 trill bars + the run down the low E)
+    at: "32+3"                   # pickup: two muted scratches + slide down from the 14th fret
+    parts: ["35", "37", "39"]
+
+  - name: b_string_solo          # trills on the B string + chord arpeggios, over Bm - A - G - F#
+    at: "41"                     # Bm chord hit
+    parts: ["43", "45", "47"]    # A arpeggio / A trills / G + F# arpeggios
+
+  - name: b_string_solo          # second half: climbs to the 12th fret, then the same descent
+    at: "49"                     # Bm chord hit
+    parts: ["51", "52+3.75", "55"] # 52+3.75 keeps the E-F#-E hammer/pull across the barline together;
+                                  # last part ends on the F# chord stabs
+
+  - name: bm_chord_stabs         # Bm / B5 stabs, then a slide down the low E and 2.5 bars rest
+    at: "57"
+    parts: ["59"]
+
+  - name: descending_melody
+    at: "64+3"                   # pickup D-C# (the bass comes in a bar later here)
+    parts: ["66+3", "68+3", "70+3"]
+
+  - name: descending_melody      # ends with the last 2 bars played twice
+    at: "72+3"
+    parts: ["74+3", "76+3", "78+3", "80+3"]
+
+  - name: noguitar               # original end marker, kept at its exact time
+    at: "t189.929"
+    phrase: false

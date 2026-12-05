@@ -18,6 +18,8 @@ Songs:
 - **Two Fish and an Elephant**: the reference layout, extracted from the user's `home_fix_v5` pack.
 - **Dern Kala**: 11 descriptively named sections (Main Riff, 7th Fret Riff, Double Stop Sixths, ...)
   and 39 parts per chart (lead and bass). See the comments in `songs/dern-kala/structure.yaml`.
+- **Maria También**: 10 sections (Main Riff, Low Trill Riff, Descending Melody, B String Solo,
+  Bm Chord Stabs) and 37 parts per chart (lead and bass). See `songs/maria-tambien/structure.yaml`.
 
 - **La Campanella (Liszt, arranged for guitar)**: generated from a piano MIDI by
   `songs/la-campanella/arrange.py` (reduction, fingering with tapping, FluidSynth nylon-guitar
