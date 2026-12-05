@@ -1,0 +1,45 @@
+# Hey Nineteen (Steely Dan) - sections and parts
+# Pack built from a Guitar Pro 3 transcription by songs/hey-nineteen/build.py.
+# Bar numbers are the GP file's bar numbers (one count-in bar sits before bar 1).
+#
+# Form, from where the bass and guitar repeat (Interlude / Bridge / Outro are the GP
+# file's own text marks):
+#   intro 1-8 | verse 9-24 | chorus 25-31 | verse 32-47 | chorus 48-54 |
+#   interlude 55-78 | bridge 79-102 | chorus 103-109 | outro 110-149 (fade)
+# Bars 8, 31, 54 and 109 are 6/4.
+#
+#  - parts are one riff cycle: 2 bars almost everywhere, 4 bars in the outro where the
+#    guitar plays a 4-bar call-and-response line (repeats every 8 bars)
+#  - verse 2 starts on the open-B / double-stop slide pickup in the 6/4 bar (31+4.5)
+#  - verse 1 part 5 starts on the slide at 16+3.5 that hammers into bar 17
+#  - snap_before 0.07 pulls a boundary back over a grace note (a 32nd = 0.064 s here)
+phrase_arrangements: [lead, guitar2, bass]
+snap_before: 0.07
+sections:
+  - name: intro
+    at: "1"
+    parts: ["4", "6"]
+  - name: verse
+    at: "9"
+    parts: ["11", "13", "15", "16+3.5", "19", "21", "23"]
+  - name: chorus
+    at: "25"
+    parts: ["27", "29"]
+  - name: verse
+    at: "31+4.5"
+    parts: ["34", "36", "38", "40", "42", "44", "46"]
+  - name: chorus
+    at: "48"
+    parts: ["50", "52"]
+  - name: interlude
+    at: "55"
+    parts: ["57", "59", "61", "63", "65", "67", "69", "71", "73", "75", "77"]
+  - name: bridge
+    at: "79"
+    parts: ["81", "83", "85", "87", "89", "91", "93", "95", "97", "99", "101"]
+  - name: chorus
+    at: "103"
+    parts: ["105", "107"]
+  - name: outro
+    at: "110"
+    parts: ["114", "118", "122", "126", "130", "134", "138", "142", "146"]

@@ -23,4 +23,8 @@ Songs:
   `songs/la-campanella/arrange.py` (reduction, fingering with tapping, FluidSynth nylon-guitar
   audio), then sectioned with `songs/la-campanella/structure.yaml`.
 
+- **Hey Nineteen (Steely Dan)**: generated from a full-band Guitar Pro 3 transcription by
+  `songs/hey-nineteen/build.py` (guitar, second guitar and bass charts, drum tab, FluidSynth
+  audio with guitar / bass / drums / keys stems), then sectioned with `songs/hey-nineteen/structure.yaml`.
+
 `.feedpak` and `.mid` files are git-ignored (song audio / third-party sequencing).
