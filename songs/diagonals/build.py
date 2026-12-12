@@ -14,16 +14,26 @@ As the PDF says, each variation is played on the top 4 strings (D G B e), then t
 next set down (A D G B), then the lowest set (E A D G), and the whole thing is
 shifted down one fret at a time until it reaches fret 1.
 
-Pack layout:
+Presets (one pack each, see PRESETS):
+  full                the whole printed routine (19.5 min)
+  quick-loops         each printed variation at frets 12-15 on the top strings, cell x4
+  reversed-routine    the full routine climbing from frets 1-4 on the low strings to 12-15
+  reversed-diagonals  every cell starts on the opposite slope (printed bar 2 first)
+  wide-skips          new string orders where every move skips at least one string
+
+Pack layout (all presets):
   - one section per variation, starting with a 1-bar click count-in,
   - one part (phrase) per 2-bar cell, so Section Practice can loop a single cell,
   - stems: guitar (synthesized clean guitar), click (metronome), full (both).
 
 Usage:
-    python3 songs/diagonals/build.py OUT_DIR [--bpm 120] [--high-fret 12] [--low-fret 1]
+    python3 songs/diagonals/build.py OUT_DIR [--preset NAME|all] [--bpm 120]
+                                             [--high-fret N] [--low-fret N]
 
-Writes OUT_DIR/Matt_Wright_-_Diagonals_Exercise.feedpak and, with the default
-fret range, refreshes songs/diagonals/structure.yaml (the section/part plan).
+Writes OUT_DIR/Matt_Wright_-_Diagonals_Exercise[_-_<Preset>].feedpak and refreshes the
+preset's section/part plan (songs/diagonals/structure.yaml for `full`,
+songs/diagonals/plans/<preset>.yaml for the others). With --high-fret/--low-fret the
+plan goes to the build folder instead, so committed plans are never overwritten.
 Needs numpy, pyyaml, Pillow and ffmpeg (with libvorbis).
 """
 from __future__ import annotations
@@ -49,7 +59,8 @@ SR = 44100
 SHAPES = ([0, 1, 2, 3], [0, 2, 1, 3], [3, 2, 1, 0], [3, 1, 2, 0])
 # Order the 4 strings of the group are picked in.
 ORDERS = {"up": [0, 1, 2, 3], "down": [3, 2, 1, 0],
-          "up_skips": [0, 2, 1, 3], "down_skips": [3, 1, 2, 0]}
+          "up_skips": [0, 2, 1, 3], "down_skips": [3, 1, 2, 0],
+          "up_wide": [1, 3, 0, 2], "down_wide": [2, 0, 3, 1]}   # every move skips a string
 # (section name, string order, first pick stroke: 0 = down, 1 = up)
 VARIATIONS = [
     ("v1_downstroke_up", "up", 0),
@@ -61,7 +72,53 @@ VARIATIONS = [
     ("v7_downstroke_down_string_skips", "down_skips", 0),
     ("v8_upstroke_down_string_skips", "down_skips", 1),
 ]
+WIDE_VARIATIONS = [
+    ("w1_downstroke_up_wide_skips", "up_wide", 0),
+    ("w2_upstroke_up_wide_skips", "up_wide", 1),
+    ("w3_downstroke_down_wide_skips", "down_wide", 0),
+    ("w4_upstroke_down_wide_skips", "down_wide", 1),
+]
 GROUPS = [2, 1, 0]                       # lowest string of each group: D-G-B-e, A-D-G-B, E-A-D-G
+
+# One pack per preset. bases = position (fret of finger 1) in play order; groups = string
+# sets in play order; reps = times each cell is played in a row; swap_bars = start each
+# cell with the printed bar 2. `about` goes into the plan header.
+PRESETS = {
+    "full": {
+        "title": "Diagonals Exercise", "slug": "", "subtitle": "Exercise · Matt Wright",
+        "about": ["Cells go D-G-B-e, A-D-G-B, E-A-D-G, then shift down a fret,",
+                  "from frets 12-15 to frets 1-4."],
+        "variations": VARIATIONS, "bases": list(range(12, 0, -1)), "groups": GROUPS,
+        "reps": 1, "swap_bars": False, "plan": "structure.yaml"},
+    "quick-loops": {
+        "title": "Diagonals Exercise - Quick Loops", "slug": "Quick_Loops",
+        "subtitle": "Quick Loops · Matt Wright",
+        "about": ["Each printed variation on D-G-B-e at frets 12-15,",
+                  "its cell played 4 times in a row."],
+        "variations": VARIATIONS, "bases": [12], "groups": [2],
+        "reps": 4, "swap_bars": False, "plan": "plans/quick-loops.yaml"},
+    "reversed-routine": {
+        "title": "Diagonals Exercise - Reversed Routine", "slug": "Reversed_Routine",
+        "subtitle": "Reversed Routine · Matt Wright",
+        "about": ["Cells go E-A-D-G, A-D-G-B, D-G-B-e, then shift up a fret,",
+                  "from frets 1-4 to frets 12-15."],
+        "variations": VARIATIONS, "bases": list(range(1, 13)), "groups": GROUPS[::-1],
+        "reps": 1, "swap_bars": False, "plan": "plans/reversed-routine.yaml"},
+    "reversed-diagonals": {
+        "title": "Diagonals Exercise - Reversed Diagonals", "slug": "Reversed_Diagonals",
+        "subtitle": "Reversed Diagonals · Matt Wright",
+        "about": ["Every cell starts on the opposite slope (printed bar 2 first).",
+                  "Frets 12-15 on D-G-B-e, A-D-G-B, E-A-D-G, each cell twice."],
+        "variations": VARIATIONS, "bases": [12], "groups": GROUPS,
+        "reps": 2, "swap_bars": True, "plan": "plans/reversed-diagonals.yaml"},
+    "wide-skips": {
+        "title": "Diagonals Exercise - Wide String Skips", "slug": "Wide_String_Skips",
+        "subtitle": "Wide String Skips · Matt Wright",
+        "about": ["Every move skips a string (set strings 2-4-1-3 up, 3-1-4-2 down).",
+                  "Frets 12-15 on D-G-B-e, A-D-G-B, E-A-D-G, each cell twice."],
+        "variations": WIDE_VARIATIONS, "bases": [12], "groups": GROUPS,
+        "reps": 2, "swap_bars": False, "plan": "plans/wide-skips.yaml"},
+}
 
 # The tab as printed in the PDF (frets 12-15), one 2-bar system per line:
 # Variation 1 on all three string groups, then the first cell of variations 2-8.
@@ -85,10 +142,11 @@ NOTE_DEFAULTS = {"sus": 0.0, "sl": -1, "slu": -1, "bn": 0.0, "ho": False, "po": 
 
 
 # ---------------------------------------------------------------- the exercise
-def cell(order: str, low_string: int, base: int, first_stroke: int):
+def cell(order: str, low_string: int, base: int, first_stroke: int, swap_bars: bool = False):
     """The 16 notes of one 2-bar cell as (index, string, fret, pick, finger)."""
+    shapes = SHAPES[2:] + SHAPES[:2] if swap_bars else SHAPES
     out = []
-    for h, shape in enumerate(SHAPES):
+    for h, shape in enumerate(shapes):
         for i, k in enumerate(ORDERS[order]):
             idx = h * 4 + i
             out.append((idx, low_string + k, base + shape[k], (first_stroke + idx) % 2, shape[k] + 1))
@@ -102,29 +160,30 @@ def check_against_pdf():
         assert got == expected, f"variation {var}: generated {got!r}, PDF has {expected!r}"
 
 
-def layout(bpm: float, high: int, low: int):
-    """Place every note. Returns notes, anchors, sections (bar numbers), n_bars, beat length."""
+def layout(preset: dict, bpm: float):
+    """Place every note. Returns notes, anchors, sections (bar numbers), end bar, beat length."""
     beat = 60.0 / bpm
     bar = 4 * beat
     eighth = beat / 2
-    bases = list(range(high, low - 1, -1)) if high >= low else list(range(high, low + 1))
     notes, anchors, sections = [], [], []
     m = 1                                    # current bar number (1-based)
-    for name, order, stroke in VARIATIONS:
+    for name, order, stroke in preset["variations"]:
         sec = {"name": name, "bar": m, "parts": [], "cells": []}
         m += 1                               # count-in bar
-        for base in bases:
-            for low_string in GROUPS:
-                t0 = (m - 1) * bar
-                sec["cells"].append((m, base, low_string))
-                if sec["cells"][1:]:
-                    sec["parts"].append(m)
-                if not anchors or anchors[-1]["fret"] != base:
-                    anchors.append({"time": round(t0, 3), "fret": base, "width": 4})
-                for idx, s, f, pick, finger in cell(order, low_string, base, stroke):
-                    notes.append({"t": round(t0 + idx * eighth, 3), "s": s, "f": f,
-                                  "pkd": pick, "fg": finger})
-                m += 2
+        for base in preset["bases"]:
+            for low_string in preset["groups"]:
+                for _ in range(preset["reps"]):
+                    t0 = (m - 1) * bar
+                    sec["cells"].append((m, base, low_string))
+                    if sec["cells"][1:]:
+                        sec["parts"].append(m)
+                    if not anchors or anchors[-1]["fret"] != base:
+                        anchors.append({"time": round(t0, 3), "fret": base, "width": 4})
+                    for idx, s, f, pick, finger in cell(order, low_string, base, stroke,
+                                                        preset["swap_bars"]):
+                        notes.append({"t": round(t0 + idx * eighth, 3), "s": s, "f": f,
+                                      "pkd": pick, "fg": finger})
+                    m += 2
         sections.append(sec)
     end_bar = m                              # one bar after the last cell for the ring-out
     return notes, anchors, sections, end_bar, beat
@@ -195,7 +254,7 @@ def encode(samples: np.ndarray, path: Path, quality: int = 4):
                    input=samples.astype("<f4").tobytes(), check=True)
 
 
-def cover(path: Path):
+def cover(path: Path, subtitle: str):
     from PIL import Image, ImageDraw, ImageFont
     W = 512
     im = Image.new("RGB", (W, W), (18, 22, 34))
@@ -218,21 +277,23 @@ def cover(path: Path):
     except OSError:
         f1 = f2 = ImageFont.load_default()
     d.text((W / 2, 340), "Diagonals", font=f1, fill=(236, 238, 245), anchor="mm")
-    d.text((W / 2, 398), "Exercise · Matt Wright", font=f2, fill=(180, 188, 205), anchor="mm")
+    d.text((W / 2, 398), subtitle, font=f2, fill=(180, 188, 205), anchor="mm")
     d.text((W / 2, 432), "daily calibration for both hands", font=f2, fill=(130, 140, 160), anchor="mm")
     im.save(path)
 
 
 # ---------------------------------------------------------------- plan + pack
-def write_plan(path: Path, sections, end_bar: int, args):
+def write_plan(path: Path, sections, end_bar: int, name: str, preset: dict, bpm: float):
+    flag = "" if name == "full" else f" --preset {name}"
+    about = preset["about"]
     lines = [
-        "# Diagonals Exercise (Matt Wright) - section and part plan",
+        f"# {preset['title']} (Matt Wright) - section and part plan",
         "# Generated by songs/diagonals/build.py, which also applies it. Rebuild with",
-        "#   python3 songs/diagonals/build.py out/",
+        f"#   python3 songs/diagonals/build.py out/{flag}",
         "#",
-        f"# 4/4 at {args.bpm:g} bpm. Each section is one variation and starts with a 1-bar click count-in.",
-        "# Each part is one 2-bar cell. Cells go D-G-B-e, A-D-G-B, E-A-D-G, then shift down a fret,",
-        f"# from frets {args.high_fret}-{args.high_fret + 3} to frets {args.low_fret}-{args.low_fret + 3}.",
+        f"# 4/4 at {bpm:g} bpm. Each section is one variation and starts with a 1-bar click count-in.",
+        f"# Each part is one 2-bar cell. {about[0]}",
+        *[f"# {line}" for line in about[1:]],
         "",
         "phrase_arrangements: [lead]",
         "",
@@ -244,25 +305,40 @@ def write_plan(path: Path, sections, end_bar: int, args):
         lines.append("    parts: [" + ", ".join(f'"{p}"' for p in s["parts"]) + "]")
         lines.append("")
     lines += ["  - name: noguitar", f"    at: \"{end_bar}\"", "    phrase: false", ""]
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out_dir", type=Path)
+    ap.add_argument("--preset", default="full", choices=[*PRESETS, "all"])
     ap.add_argument("--bpm", type=float, default=120.0)
-    ap.add_argument("--high-fret", type=int, default=12, help="first position (fret of finger 1)")
-    ap.add_argument("--low-fret", type=int, default=1, help="last position")
+    ap.add_argument("--high-fret", type=int, help="override: first position (fret of finger 1)")
+    ap.add_argument("--low-fret", type=int, help="override: last position")
     args = ap.parse_args()
-    if not (1 <= args.low_fret <= 21 and 1 <= args.high_fret <= 21):
-        ap.error("positions must be frets 1-21")
+    for f in (args.high_fret, args.low_fret):
+        if f is not None and not 1 <= f <= 21:
+            ap.error("positions must be frets 1-21")
 
     check_against_pdf()
-    out_dir = args.out_dir
-    work = out_dir / "diagonals-build"
+    names = list(PRESETS) if args.preset == "all" else [args.preset]
+    for name in names:
+        preset = dict(PRESETS[name])
+        override = args.high_fret is not None or args.low_fret is not None
+        if override:
+            hi = args.high_fret if args.high_fret is not None else preset["bases"][0]
+            lo = args.low_fret if args.low_fret is not None else preset["bases"][-1]
+            preset["bases"] = list(range(hi, lo - 1, -1)) if hi >= lo else list(range(hi, lo + 1))
+        build_pack(name, preset, args.bpm, args.out_dir, override)
+    return 0
+
+
+def build_pack(name: str, preset: dict, bpm: float, out_dir: Path, override: bool):
+    work = out_dir / "diagonals-build" / name
     work.mkdir(parents=True, exist_ok=True)
 
-    notes, anchors, sections, end_bar, beat = layout(args.bpm, args.high_fret, args.low_fret)
+    notes, anchors, sections, end_bar, beat = layout(preset, bpm)
     bar = 4 * beat
     n_bars = end_bar
     song_end = n_bars * bar
@@ -271,7 +347,7 @@ def main() -> int:
              for b in range(n_bars * 4)]
     timeline = {"version": 1, "beats": beats,
                 "sections": [{"name": "noguitar", "number": 1, "time": round((end_bar - 1) * bar, 3)}],
-                "tempos": [{"time": 0.0, "bpm": args.bpm}],
+                "tempos": [{"time": 0.0, "bpm": bpm}],
                 "time_signatures": [{"time": 0.0, "ts": [4, 4]}]}
 
     def note_obj(n):
@@ -292,10 +368,10 @@ def main() -> int:
     preview = full[: int(30 * SR)].copy()
     preview[-3 * SR:] *= np.linspace(1, 0, 3 * SR, dtype=np.float32)
     encode(preview, work / "preview.ogg", quality=3)
-    cover(work / "cover.png")
+    cover(work / "cover.png", preset["subtitle"])
 
     manifest = f"""feedpak_version: 1.16.0
-title: Diagonals Exercise
+title: {preset['title']}
 artist: Matt Wright
 duration: {song_end:.3f}
 genres: [exercise]
@@ -319,7 +395,7 @@ stems:
 - id: click
   file: stems/click.ogg
   name: Click
-  description: Metronome at {args.bpm:g} bpm, accent on beat 1, with a 1-bar count-in before every variation.
+  description: Metronome at {bpm:g} bpm, accent on beat 1, with a 1-bar count-in before every variation.
   default: true
 song_timeline: song_timeline.json
 preview: preview.ogg
@@ -336,20 +412,19 @@ cover: cover.png
         for stem in ("full", "guitar", "click"):
             z.write(work / f"{stem}.ogg", f"stems/{stem}.ogg")
 
-    default_range = (args.high_fret, args.low_fret) == (12, 1)
-    plan = HERE / "structure.yaml" if default_range else work / "structure.yaml"
-    write_plan(plan, sections, end_bar, args)
+    plan = work / "structure.yaml" if override else HERE / preset["plan"]
+    write_plan(plan, sections, end_bar, name, preset, bpm)
 
-    pak = out_dir / "Matt_Wright_-_Diagonals_Exercise.feedpak"
+    suffix = f"_-_{preset['slug']}" if preset["slug"] else ""
+    pak = out_dir / f"Matt_Wright_-_Diagonals_Exercise{suffix}.feedpak"
     subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "feedpak_structure.py"),
                     str(base_pak), str(plan), str(pak)], check=True, stdout=subprocess.DEVNULL)
 
     cells = sum(len(s["cells"]) for s in sections)
-    print(f"{len(notes)} notes, {cells} cells in {len(sections)} variations, {len(anchors)} position shifts")
-    print(f"length {song_end / 60:.1f} min ({n_bars} bars at {args.bpm:g} bpm)")
+    print(f"[{name}] {len(notes)} notes, {cells} cells in {len(sections)} variations, {len(anchors)} position shifts")
+    print(f"length {song_end / 60:.1f} min ({n_bars} bars at {bpm:g} bpm)")
     print(f"plan  {plan}")
     print(f"wrote {pak} ({pak.stat().st_size / 1e6:.1f} MB)")
-    return 0
 
 
 if __name__ == "__main__":
