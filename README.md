@@ -23,4 +23,8 @@ Songs:
   `songs/la-campanella/arrange.py` (reduction, fingering with tapping, FluidSynth nylon-guitar
   audio), then sectioned with `songs/la-campanella/structure.yaml`.
 
+- **Diagonals Exercise (Matt Wright)**: a finger/picking warm-up, built by `songs/diagonals/build.py`
+  from the PDF printout (the Guitar Pro file is locked). One section per variation (8), one part
+  per 2-bar cell (36 per variation: three string sets × frets 12 down to 1), with guitar and click stems.
+
 `.feedpak` and `.mid` files are git-ignored (song audio / third-party sequencing).
