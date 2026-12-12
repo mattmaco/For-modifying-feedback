@@ -24,7 +24,12 @@ Songs:
   audio), then sectioned with `songs/la-campanella/structure.yaml`.
 
 - **Diagonals Exercise (Matt Wright)**: a finger/picking warm-up, built by `songs/diagonals/build.py`
-  from the PDF printout (the Guitar Pro file is locked). One section per variation (8), one part
-  per 2-bar cell (36 per variation: three string sets × frets 12 down to 1), with guitar and click stems.
+  from the PDF printout (the Guitar Pro file is locked). Five packs, picked with `--preset`
+  (`--preset all` builds them all): `full` (the printed routine, 19.5 min), `quick-loops`
+  (each variation's cell 4 times, 2.4 min), `reversed-routine` (climbing from fret 1 to 12),
+  `reversed-diagonals` (each cell starts on the other slope) and `wide-skips` (every move skips
+  a string). One section per variation, one part per 2-bar cell, guitar and click stems.
+  Plans: `songs/diagonals/structure.yaml` (full) and `songs/diagonals/plans/*.yaml`.
+  Tests: `python3 -I -m pytest songs/diagonals/test_build.py -q`.
 
 `.feedpak` and `.mid` files are git-ignored (song audio / third-party sequencing).
