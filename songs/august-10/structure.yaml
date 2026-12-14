@@ -1,0 +1,119 @@
+# August 10 (Khruangbin) - section and part plan (lead only; the pack has no bass chart)
+# Apply with:
+#   python3 tools/feedpak_structure.py <August 10.feedpak> songs/august-10/structure.yaml <out.feedpak>
+#
+# The original pack (converted from Rocksmith) had 22 sections all named "riff", plus a
+# "noguitar" end marker, and no parts. Several of those "riff" markers sat on a hammer-on or
+# in the middle of a phrase; here every section and part starts on its first pickup note.
+#
+# The chart's beat grid runs at ~164 BPM, so one chart bar is only ~1.46 s. Most sections are
+# 8 chart bars: a melody half and a chord half, one part each (~5.8 s, like August Twelve).
+# "19+3.5" = bar 19, the "and" of beat 4. Strings 0 = low E.
+# Chord names are the chart's own: A = C#-E-A on the G/B/e strings (frets 6 5 5),
+# D6 = D-F#-B (7 7 7), D3 = D-F# (7 7), G = B-D-G (4 3 3).
+#
+# Melodies, in notes (all in D major):
+#   main lick   F#-A | F#-E-D-E-F#     (B string 7-10 hammer-on, then the G string)
+#   answer lick B-C# | B-A-F#-A-B      (the same shape one string higher, high e and B strings)
+#   rising line E-F#-A ... B-D ... E-F#, climbing from the A or D string to the B string
+
+phrase_arrangements: [lead]
+
+sections:
+  # ---- chord riff: syncopated A - D - G stabs, chords on the off-beats ----
+  - name: a_d_g_chord_riff       # A  D | A  G | low fill, D  G | A  D | A ... ; muted strums at the end
+    at: "3+3.5"                  # first note: D6 on the "and" of 4
+    parts: ["7+3.5"]             # part 2 = A D | A | A, mutes
+
+  - name: a_d_g_chord_riff       # again, with G6 stabs and a G - A ending
+    at: "11+3.5"
+    parts: ["15+3.5"]
+
+  # ---- main melody: main lick + answer lick, then chord comping ----
+  - name: main_melody
+    at: "19+3.5"                 # pickup F#-A hammer-on
+    parts: ["23+1.5"]            # part 2 = the D6 / A / D comping after the answer resolves to D
+
+  - name: main_melody
+    at: "27+3.5"
+    parts: ["31+1.5"]
+
+  # ---- rising melody: a climbing line replaces the main lick, then the answer lick ----
+  - name: rising_melody          # slide A-B on the D string, repeated D, E-F#
+    at: "35+2"
+    parts: ["39+1.5"]
+
+  - name: rising_melody          # starts a string lower: slide E-F# on the A string
+    at: "43+2"
+    parts: ["47+1"]
+
+  # ---- solo: single-note line around frets 5-9, A arpeggios, then up to frets 9-12 ----
+  - name: solo
+    at: "50+3.5"                 # pickup E-F# hammer-on on the A string
+    parts: ["54+1",              # the opening E-F# motif again, then the A arpeggio (C#-A-A-E)
+            "57+3.5",            # A5 stabs and the long line down to the G-G-D chords
+            "62+3.25"]           # slide up into the A triad at fret 9, high line to the end
+
+  # ---- main melody again ----
+  - name: main_melody            # ends the main lick on B instead of F#
+    at: "67+3.5"
+    parts: ["71+1.5"]
+
+  - name: main_melody            # answer extended (B-D-B); ends with an E-F# hammer-on trill
+    at: "75+3.5"
+    parts: ["79+3.5"]
+
+  - name: main_melody_repeated_e # main + answer lick, then repeated E on the G string (fret 9)
+    at: "83+3.5"                 # instead of the chords
+    parts: ["87+3.5"]
+
+  - name: main_melody            # lick starts a beat early and runs down to B; sparse chords
+    at: "91+2.5"                 # and G5 stabs lead into the arpeggios
+    parts: ["95+3.5"]
+
+  # ---- arpeggios: A | G | (D-C# line) F#m (D-C# line) F#m, low position, 8-bar cycle ----
+  - name: arpeggios
+    at: "98+2"                   # pickup run B-D-B, slide to C#
+    parts: ["103"]               # part 2 = F#m arpeggio / D-C# line, twice
+
+  - name: arpeggios
+    at: "106+3.5"                # pickup B into the A arpeggio
+    parts: ["111"]
+
+  - name: arpeggios_with_high_a  # same, but the 2nd bar jumps up to an A arpeggio at fret 9-10
+    at: "115"
+    parts: ["119"]
+
+  - name: arpeggios_with_high_a  # ends strumming A6 then D6
+    at: "122+3.75"               # slide C#-E on the B string
+    parts: ["127"]
+
+  # ---- back to the chord riff and melodies ----
+  - name: a_d_g_chord_riff       # with repeated E (G string) and G - A stabs
+    at: "131+3.5"
+    parts: ["135+3.5"]
+
+  - name: a_d_g_chord_riff       # ends with a run down the B and G strings
+    at: "139+3.5"
+    parts: ["143+3.5"]
+
+  - name: answer_lick            # chord stabs where the main lick was, then only the answer lick
+    at: "147+3.5"
+    parts: ["151+3.5"]
+
+  - name: rising_melody          # E-F#-A-B-D up the A/D/G strings, then the answer lick
+    at: "155+1.5"
+    parts: ["159+1"]             # part 2 = D6 / A, B5 - A5 stabs
+
+  # ---- outro: melody on the low strings ----
+  - name: low_string_melody      # D | E E B D E | F# ... on the A and low E strings
+    at: "163+3.5"
+    parts: ["167+3.5"]
+
+  - name: low_string_melody      # second time climbs up to the high e string to finish
+    at: "171+3.5"
+    parts: ["175+3.5"]
+
+  - name: noguitar
+    at: "t267.588"               # original end marker, kept
+    phrase: false

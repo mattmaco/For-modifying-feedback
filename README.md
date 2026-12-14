@@ -24,6 +24,9 @@ Songs:
 - **August Twelve**: lead only. 19 sections (Main Melody, Trill Melody, G String Solo, G Bm A Strum,
   Strum And Bend/Run Licks, Double Stop Melody, Slide Riff, Long Slide Riff, Riff Outro) and 58 parts,
   mostly 4 chart bars long because the chart's grid runs at ~170 BPM. See `songs/august-twelve/structure.yaml`.
+- **August 10**: lead only. 21 sections (A D G Chord Riff, Main Melody, Rising Melody, Solo,
+  Arpeggios, Arpeggios With High A, Answer Lick, Low String Melody) and 46 parts, most sections split
+  into a melody half and a chord half. See `songs/august-10/structure.yaml`.
 - **Hey Nineteen (Steely Dan)**: the user's own chart, in progress (0:00-0:39). Chord names for all
   shapes (checked against the recording's bass), 4 sections and a beat grid from the recording
   (152 bars at ~120.5 BPM, four 6/4 bars); no parts yet. See `songs/hey-nineteen/structure.yaml`.
