@@ -130,3 +130,25 @@ The structure script:
 - validates against the JSON schemas in `reference/feedpak-spec/schemas/`
 
 Requirements: Python 3, `pyyaml`, and optionally `jsonschema` for validation.
+
+## 7. Chord names
+
+Chords point at a **template** (`templates[]` in the arrangement JSON): the shape's frets and
+fingers plus its `name` / `displayName`, which feedBack shows above the chord. One name per
+template, so a shape that plays two different chords in the song needs two templates.
+
+Name shapes in the plan by their frets (low E first, `x` = not played):
+
+```yaml
+chord_names:
+  lead:
+    "x 10 9 10 10 x": G9
+chord_overrides:          # one chord gets its own name (the script adds a copy of the template)
+  lead:
+    - {at: "t27.125", name: G6}
+```
+
+Double stops and rootless voicings only make sense against the bass: name them after the chord
+the band is playing at that moment (G-Bb-E over an A bass is `A7b9`, not `Edim`). Use ASCII
+`#` and `b` (`F#m7`, `A7b9`). `phrase_arrangements: []` writes chord names and sections without
+adding parts, which suits a chart that is still being written.

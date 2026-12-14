@@ -1,0 +1,53 @@
+# Hey Nineteen (Steely Dan) - chord names and sections for the user's own chart (work in progress)
+# Apply with:
+#   python3 tools/feedpak_structure.py <Hey Nineteen.feedpak> songs/hey-nineteen/structure.yaml <out.feedpak>
+#
+# The chart (made in the feedBack editor) covers 0:00-0:39 so far. Its beat grid is still the
+# editor's placeholder (5 beats at 120 BPM), so positions here are absolute seconds.
+# The recording is ~120.5 BPM; the real beats fall about a 16th after the placeholder grid.
+#
+# Chord names: the chart's own shapes, named against the bass the recording plays under them
+# (the pack has no bass chart). A9, Dmaj7 and D/F# were already named by the charter.
+# Verse groove: bass F# -> G | A -> D, i.e. D/F#  G | A7  D, with sixths fills on top.
+# Parts (phrases) are not added yet: the chart is unfinished.
+
+phrase_arrangements: []
+
+sections:                       # replaces Intro + section 1-4 (section 1 sat on top of Intro at 0:00)
+  - name: intro                 # B minor blues lick with bends (bass rocks F# / B)
+    at: "t0.0"
+  - name: intro_chords          # A9 | Dmaj7  G9 | E/F#-F#m7  C#m7 stabs (was "section 2" at 10.625)
+    at: "t11.125"               # the A9
+  - name: verse_chords          # D/F#  G  | A7b9  A7  D comping (was "section 3" at 17.5)
+    at: "t18.625"               # the D/F#
+  - name: verse_fills           # sixths slides, F/G -> G/A stabs, single-note lines (was "section 4" at 25.375)
+    at: "t25.625"               # pickup: G-E slides up to A-F#
+
+chord_names:
+  lead:
+    "x 12 11 12 12 12": A9      # already named
+    "x x 12 11 10 9": Dmaj7     # already named
+    "x 10 9 10 10 x": G9        # bass G
+    "x x 9 9 9 x": E/F#         # E triad over the F# bass, a 16th before F#m7
+    "x x 11 9 10 x": F#m7       # A triad over F#
+    "x x 9 x 9 x": C#m7         # G#-B over the C# bass
+    "x x 4 2 3 x": D/F#         # already named
+    "x x 5 4 3 x": G
+    "x x x x 3 3": G            # D-G on top of the G chord
+    "x x 5 3 5 x": A7b9         # G-Bb-E over the A bass
+    "x x 5 x 5 x": A7           # G-E sixth over A; also the slide-in to the A-F# sixth (A7 -> D)
+    "x x 8 x 8 x": A7b9         # Bb-G sixth over A
+    "x x 7 x 7 x": D            # A-F# sixth
+    "x x 4 x 3 x": D/F#         # F#-D sixth over the F# bass
+    "x x 0 x 0 x": G            # open D-B, palm muted, on the G chord
+    "x x x x 7 7": D6           # F#-B over the D bass
+    "x x 5 5 6 5": F/G          # bass G
+    "x x 7 7 8 7": G/A          # same shape 2 frets up, bass A
+    "x x 7 7 x x": D            # A-D
+    "x x 5 4 x x": G            # G-B
+    "x x x 4 3 x": D6           # B-D over the D (then F#) bass
+    "x x x 3 3 x": Gm           # Bb-D over the G bass
+
+chord_overrides:
+  lead:
+    - {at: "t27.125", name: G6} # the G-E sixth over the G bass in bar 14 (elsewhere it is A7)

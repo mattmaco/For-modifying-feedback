@@ -22,6 +22,18 @@ The plan is a YAML file (see songs/*/structure.yaml):
 Positions: "M" = downbeat of measure M, "M+B" = B beats after it (B may be
 fractional: "12+3.5" is the "and" of beat 4), "tSECONDS" = absolute time.
 Every section start is also a part start unless `phrase: false`.
+`phrase_arrangements: []` rewrites the sections only and adds no parts.
+
+Chord names (optional). Shapes are written low E first, `x` = string not played:
+
+    chord_names:
+      lead:
+        "x 10 9 10 10 x": G9              # every chord template with these frets
+    chord_overrides:                       # one chord instance gets its own name;
+      lead:                                # a copy of its template is added for it
+        - {at: "t27.125", name: G6}
+
+A shape in `chord_names` that matches no template is an error (catches typos).
 
 If a note sits a few milliseconds before a computed grid time, the boundary is
 pulled back to that note so it is not cut off into the previous part.
@@ -131,6 +143,62 @@ def build_phrases(arr: dict, starts: list[float], song_end: float) -> list[dict]
     return out
 
 
+def shape_key(frets: list[int]) -> str:
+    return " ".join("x" if f < 0 else str(f) for f in frets)
+
+
+def apply_chord_names(aid: str, A: dict, names: dict, overrides: list) -> list[str]:
+    """Name chord templates by shape, then give single chord instances their own name.
+
+    Returns error strings (empty when everything matched).
+    """
+    errors = []
+    temps = A.get("templates", [])
+    want = {" ".join(str(k).split()): str(v) for k, v in (names or {}).items()}
+    used = set()
+    for tp in temps:
+        key = shape_key(tp["frets"])
+        if key in want:
+            tp["name"] = tp["displayName"] = want[key]
+            used.add(key)
+    errors += [f"{aid}: chord_names shape '{k}' matches no template" for k in want if k not in used]
+
+    for ov in overrides or []:
+        t = float(str(ov["at"]).lstrip("t"))
+        hits = [c for c in A.get("chords", []) if abs(c["t"] - t) < 0.002]
+        if len(hits) != 1:
+            errors.append(f"{aid}: chord_overrides at {ov['at']} matches {len(hits)} chords")
+            continue
+        c = hits[0]
+        src = temps[c["id"]]
+        new = dict(src, name=str(ov["name"]), displayName=str(ov["name"]))
+        same = [i for i, tp in enumerate(temps) if tp == new]
+        if same:
+            nid = same[0]
+        else:
+            temps.append(new)
+            nid = len(temps) - 1
+        for h in A.get("handshapes", []):
+            if h["chord_id"] == c["id"] and abs(h["start_time"] - c["t"]) < 0.002:
+                h["chord_id"] = nid
+        c["id"] = nid
+    return errors
+
+
+def chord_report(aid: str, A: dict) -> None:
+    temps = A.get("templates", [])
+    if not temps:
+        return
+    uses = {}
+    for c in A.get("chords", []):
+        uses.setdefault(c["id"], []).append(c["t"])
+    print(f"\nchord templates in {aid}:")
+    for i, tp in enumerate(temps):
+        ts = uses.get(i, [])
+        when = ", ".join(f"{t:.3f}" for t in ts[:6]) + (" ..." if len(ts) > 6 else "")
+        print(f"  {i:3d}  {shape_key(tp['frets']):18s} {tp.get('name') or '(unnamed)':10s} x{len(ts):<3d} {when}")
+
+
 def insert_key_before(d: dict, key: str, value, before: tuple[str, ...]) -> dict:
     if key in d:
         d[key] = value
@@ -179,6 +247,16 @@ def main() -> int:
     arrs = {k: json.loads(zin.read(f)) for k, f in arr_files.items()}
     song_end = float(manifest.get("duration") or tl["beats"][-1]["time"])
 
+    chord_errors = []
+    for aid, A in arrs.items():
+        chord_errors += apply_chord_names(aid, A, (plan.get("chord_names") or {}).get(aid),
+                                          (plan.get("chord_overrides") or {}).get(aid))
+    unknown = set(plan.get("chord_names") or {}) | set(plan.get("chord_overrides") or {})
+    chord_errors += [f"chord names given for unknown arrangement '{k}'" for k in unknown - set(arrs)]
+    if chord_errors:
+        print("\n".join(chord_errors), file=sys.stderr)
+        return 1
+
     grid = Grid(tl["beats"])
     ons = onsets(arrs)
 
@@ -210,9 +288,14 @@ def main() -> int:
         return (sum(lo <= n["t"] < hi for n in A.get("notes", []))
                 + sum(lo <= c["t"] < hi for c in A.get("chords", [])))
 
+    with_parts = bool(plan.get("phrase_arrangements"))
     print(f"{'time':>8}  {'pos':10} section / part   [events per chart]")
     for si, s in enumerate(sections):
         s_end = sections[si + 1]["time"] if si + 1 < len(sections) else float("inf")
+        if not with_parts:  # sections only: no parts are written
+            counts_str = ", ".join(f"{aid}: {n_events(A, s['time'], s_end)}" for aid, A in arrs.items())
+            print(f"{s['time']:8.3f}  {grid.label(s['time']):10} {s['name']} {s['number']}  [{counts_str}]")
+            continue
         mine = [i for i, t in enumerate(starts) if s["time"] - 1e-6 <= t < s_end - 1e-6]
         print(f"{s['time']:8.3f}  {grid.label(s['time']):10} {s['name']} {s['number']}  ({len(mine)} parts)")
         for k, i in enumerate(mine, 1):
@@ -220,6 +303,8 @@ def main() -> int:
             counts_str = ", ".join(f"{aid}: {n_events(A, starts[i], hi)}" for aid, A in arrs.items()
                                    if aid in plan.get("phrase_arrangements", []))
             print(f"{starts[i]:8.3f}  {grid.label(starts[i]):10}   part {k}  [{counts_str}]")
+    for aid in sorted(set(plan.get("chord_names") or {}) | set(plan.get("chord_overrides") or {})):
+        chord_report(aid, arrs[aid])
 
     if a.dry_run:
         return 0
