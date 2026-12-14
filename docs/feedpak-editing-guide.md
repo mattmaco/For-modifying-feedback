@@ -152,3 +152,25 @@ Double stops and rootless voicings only make sense against the bass: name them a
 the band is playing at that moment (G-Bb-E over an A bass is `A7b9`, not `Edim`). Use ASCII
 `#` and `b` (`F#m7`, `A7b9`). `phrase_arrangements: []` writes chord names and sections without
 adding parts, which suits a chart that is still being written.
+
+## 8. Beat grid
+
+A chart started in the feedBack editor sits on a placeholder grid (120 BPM from 0:00), so bar
+numbers, the metronome and grid snapping drift away from the recording. The real grid lives in
+`song_timeline.json`: `beats[]` (every beat, `measure` = bar number on downbeats, `-1` otherwise),
+`tempos[]` and `time_signatures[]`. Arrangements that carry a `beats` copy must match it.
+
+1. `python3 tools/feedpak_beat_track.py SONG.feedpak` finds the tempo and every beat in the
+   audio (`--bpm` gives a hint if it picks half or double time).
+2. Decide where bar 1 is and where the meter changes, by ear or from a transcription, and write
+   `beat_grid.start` (time of bar 1) and `beat_grid.meter` (`{bar: beats per bar}`) in the plan.
+3. `python3 tools/feedpak_beat_track.py SONG.feedpak --plan PLAN.yaml` lays the bars over the
+   beats, checks the layout against the drum groove (every 8-bar block should fit best at
+   shift 0; a block that fits better shifted means a bar of the wrong length before it) and
+   prints `downbeats:` to paste into the plan.
+4. `tools/feedpak_structure.py` writes beats, tempos and time signatures from the plan.
+
+The check cannot tell beat 1 from beat 3 when the whole song is two beats out: choose the
+downbeat from the music (kick on 1, where the chords change, a transcription), then let the
+check confirm the rest. Notes are not moved; a chart drawn on the placeholder grid stays where
+it was charted, off the new grid by up to a 16th.

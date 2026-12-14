@@ -2,24 +2,49 @@
 # Apply with:
 #   python3 tools/feedpak_structure.py <Hey Nineteen.feedpak> songs/hey-nineteen/structure.yaml <out.feedpak>
 #
-# The chart (made in the feedBack editor) covers 0:00-0:39 so far. Its beat grid is still the
-# editor's placeholder (5 beats at 120 BPM), so positions here are absolute seconds.
-# The recording is ~120.5 BPM; the real beats fall about a 16th after the placeholder grid.
+# The chart (made in the feedBack editor) covers 0:00-0:39 so far. The pack came with the
+# editor's placeholder grid (5 beats at 120 BPM); beat_grid below replaces it with the
+# recording's own bars. Sections stay at absolute seconds, on the chart's pickup notes.
 #
 # Chord names: the chart's own shapes, named against the bass the recording plays under them
 # (the pack has no bass chart). A9, Dmaj7 and D/F# were already named by the charter.
-# Verse groove: bass F# -> G | A -> D, i.e. D/F#  G | A7  D, with sixths fills on top.
+# Verse groove: bass G -> A | D -> F#, i.e. G  A7 | D  D/F#, with sixths fills on top.
 # Parts (phrases) are not added yet: the chart is unfinished.
 
 phrase_arrangements: []
+
+# Beat grid from the recording (tools/feedpak_beat_track.py --plan this file prints `downbeats`).
+# ~120.5 BPM, bar 1 on the first beat of the song. 4/4 except four 6/4 bars: the last bar of
+# the intro (bar 8) and the bar before verse 2, the interlude and the outro (31, 54, 109).
+# Bar lines come from the drums (kick on 1, 3, 3-and, 4-and; snare 2 and 4): the groove only
+# fits these bar lines, and is two beats out of step on either side of each 6/4 bar if it is
+# taken as 4/4. Verse bars run G  A | D  D/F# (bass), so the verse chords come in on beat 4.
+beat_grid:
+  start: 0.189
+  meter: {1: 4, 8: 6, 9: 4, 31: 6, 32: 4, 54: 6, 55: 4, 109: 6, 110: 4}
+  downbeats: [0.189, 2.180, 4.172, 6.163, 8.153, 10.142, 12.130, 14.121, 17.106, 19.097, 21.089,
+    23.080, 25.070, 27.061, 29.052, 31.045, 33.039, 35.032, 37.023, 39.013, 41.004, 42.996, 44.987,
+    46.978, 48.970, 50.961, 52.952, 54.942, 56.931, 58.920, 60.910, 63.897, 65.886, 67.876, 69.867,
+    71.859, 73.850, 75.841, 77.832, 79.824, 81.818, 83.811, 85.802, 87.793, 89.783, 91.774, 93.764,
+    95.752, 97.742, 99.734, 101.725, 103.717, 105.706, 107.696, 110.682, 112.674, 114.665, 116.656,
+    118.646, 120.637, 122.629, 124.620, 126.611, 128.603, 130.594, 132.585, 134.575, 136.566,
+    138.559, 140.554, 142.546, 144.537, 146.528, 148.520, 150.514, 152.507, 154.499, 156.488,
+    158.476, 160.465, 162.456, 164.447, 166.439, 168.431, 170.425, 172.419, 174.410, 176.402,
+    178.394, 180.387, 182.380, 184.371, 186.363, 188.356, 190.349, 192.341, 194.332, 196.325,
+    198.319, 200.310, 202.299, 204.289, 206.280, 208.273, 210.266, 212.258, 214.250, 216.240,
+    218.231, 221.215, 223.205, 225.199, 227.193, 229.185, 231.177, 233.169, 235.163, 237.157,
+    239.149, 241.141, 243.133, 245.125, 247.118, 249.110, 251.104, 253.098, 255.092, 257.085,
+    259.076, 261.069, 263.061, 265.053, 267.045, 269.037, 271.028, 273.020, 275.012, 277.004,
+    278.997, 280.991, 282.985, 284.978, 286.972, 288.967, 290.959, 292.953, 294.947, 296.940,
+    298.934, 300.928, 302.921, 304.915]
 
 sections:                       # replaces Intro + section 1-4 (section 1 sat on top of Intro at 0:00)
   - name: intro                 # B minor blues lick with bends (bass rocks F# / B)
     at: "t0.0"
   - name: intro_chords          # A9 | Dmaj7  G9 | E/F#-F#m7  C#m7 stabs (was "section 2" at 10.625)
     at: "t11.125"               # the A9
-  - name: verse_chords          # D/F#  G  | A7b9  A7  D comping (was "section 3" at 17.5)
-    at: "t18.625"               # the D/F#
+  - name: verse_chords          # D/F# | G  A7b9  A7 | D comping (was "section 3" at 17.5)
+    at: "t18.625"               # the D/F#, beat 4 of bar 9 (the verse starts at bar 9)
   - name: verse_fills           # sixths slides, F/G -> G/A stabs, single-note lines (was "section 4" at 25.375)
     at: "t25.625"               # pickup: G-E slides up to A-F#
 

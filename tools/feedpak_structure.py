@@ -35,6 +35,19 @@ Chord names (optional). Shapes are written low E first, `x` = string not played:
 
 A shape in `chord_names` that matches no template is an error (catches typos).
 
+Beat grid (optional). Replaces the song's beats, tempos and time signatures (and the
+`beats` copy inside each arrangement) with bars laid over the recording:
+
+    beat_grid:
+      start: 0.189                     # bar 1 downbeat, for tools/feedpak_beat_track.py
+      meter: {1: 4, 8: 6, 9: 4}        # beats per bar (quarter notes), from that bar on
+      downbeats: [0.189, 2.18, ...]    # one time per bar, printed by feedpak_beat_track.py
+
+Beats are spaced evenly inside each bar; each bar gets a tempo entry (bpm from its
+length) when it differs from the previous one. The last bar keeps the previous bar's
+beat length and stops at the song's end. Measure positions ("M+B") in the plan refer
+to the new bars.
+
 If a note sits a few milliseconds before a computed grid time, the boundary is
 pulled back to that note so it is not cut off into the previous part.
 Exact "t..." times are never moved. Set `snap_before: 0.01` (seconds) in the plan
@@ -199,6 +212,36 @@ def chord_report(aid: str, A: dict) -> None:
         print(f"  {i:3d}  {shape_key(tp['frets']):18s} {tp.get('name') or '(unnamed)':10s} x{len(ts):<3d} {when}")
 
 
+def build_beat_grid(spec: dict, song_end: float) -> tuple[list, list, list]:
+    """beats, tempos and time_signatures from a plan's beat_grid (downbeats + meter)."""
+    downs = [float(t) for t in spec["downbeats"]]
+    if len(downs) < 2 or any(b <= a for a, b in zip(downs, downs[1:])):
+        raise ValueError("beat_grid.downbeats must hold at least 2 increasing times")
+    meter = {int(k): int(v) for k, v in (spec.get("meter") or {1: 4}).items()}
+    if any(v < 1 for v in meter.values()):
+        raise ValueError("beat_grid.meter values are beats per bar (>= 1)")
+    beats, tempos, sigs = [], [], []
+    n = meter.get(1, 4)
+    step = 0.0
+    for i, t0 in enumerate(downs):
+        bar = i + 1
+        n = meter.get(bar, n)
+        last = i + 1 == len(downs)
+        step = step if last else (downs[i + 1] - t0) / n
+        for j in range(n):
+            t = t0 + j * step
+            if last and t > song_end + 1e-6:
+                break
+            beats.append({"time": round(t, 3), "measure": bar if j == 0 else -1})
+        when = 0.0 if i == 0 else round(t0, 3)  # first entries at 0:00, as in the spec's example
+        bpm = round(60 / step, 3)
+        if not tempos or tempos[-1]["bpm"] != bpm:
+            tempos.append({"time": when, "bpm": bpm})
+        if not sigs or sigs[-1]["ts"] != [n, 4]:
+            sigs.append({"time": when, "ts": [n, 4]})
+    return beats, tempos, sigs
+
+
 def insert_key_before(d: dict, key: str, value, before: tuple[str, ...]) -> dict:
     if key in d:
         d[key] = value
@@ -257,6 +300,24 @@ def main() -> int:
         print("\n".join(chord_errors), file=sys.stderr)
         return 1
 
+    grid_spec = plan.get("beat_grid") or {}
+    if grid_spec.get("downbeats"):
+        own = [aid for aid, A in arrs.items() if "tempos" in A or "time_signatures" in A]
+        if own:
+            print(f"beat_grid: {', '.join(own)} carry their own tempo map; remove it first", file=sys.stderr)
+            return 1
+        try:
+            beats, tempos, sigs = build_beat_grid(grid_spec, song_end)
+        except ValueError as e:
+            print(f"beat_grid: {e}", file=sys.stderr)
+            return 1
+        tl = insert_key_before(tl, "tempos", tempos, ("time_signatures", "beats", "sections"))
+        tl = insert_key_before(tl, "time_signatures", sigs, ("beats", "sections"))
+        tl["beats"] = beats
+        for A in arrs.values():
+            if "beats" in A:
+                A["beats"] = beats
+
     grid = Grid(tl["beats"])
     ons = onsets(arrs)
 
@@ -305,6 +366,14 @@ def main() -> int:
             print(f"{starts[i]:8.3f}  {grid.label(starts[i]):10}   part {k}  [{counts_str}]")
     for aid in sorted(set(plan.get("chord_names") or {}) | set(plan.get("chord_overrides") or {})):
         chord_report(aid, arrs[aid])
+    if grid_spec.get("downbeats"):
+        bpms = [x["bpm"] for x in tl["tempos"]]
+        bars = sum(b["measure"] > 0 for b in tl["beats"])
+        print(f"\nbeat grid: {bars} bars, {len(tl['beats'])} beats, {tl['beats'][0]['time']:.3f}"
+              f"-{tl['beats'][-1]['time']:.3f} s, {min(bpms):.2f}-{max(bpms):.2f} BPM")
+        print("  time signatures: " + ", ".join(
+            f"{grid.label(max(x['time'], tl['beats'][0]['time']))} {x['ts'][0]}/{x['ts'][1]}"
+            for x in tl["time_signatures"]))
 
     if a.dry_run:
         return 0
