@@ -1,0 +1,103 @@
+# August Twelve (Khruangbin) - section and part plan (lead only; the pack has no bass chart)
+# Apply with:
+#   python3 tools/feedpak_structure.py <August Twelve.feedpak> songs/august-twelve/structure.yaml <out.feedpak>
+#
+# The original pack had 27 sections all named "melody", a "noguitar" marker in the middle of
+# the song (bar 128, a 2-bar gap) and no parts. That mid-song marker is dropped here (the gap
+# ends the chord-vamp section) and a "noguitar" end marker is added after the last note.
+#
+# The chart's beat grid runs at ~170 BPM, so one chart bar is only ~1.4 s. Parts are mostly
+# 4 chart bars (~5.7 s), about as long as the 2-bar parts in Two Fish and Dern Kala.
+# As in Two Fish, sections and parts start on the pickup ("29+3" = bar 29, beat 4).
+#
+# Strings 0 = low E. Chord names are the chart's own (E3 = E/G# double stop on the G/B strings).
+
+phrase_arrangements: [lead]
+
+sections:
+  # ---- first half: melodies (Overdrive tone) ----
+  - name: main_melody            # repeated A, then the 3-note falling figure E-D-B / B-A-F# / low E-D-B
+    at: "6"
+    parts: ["12"]                # part 1 = repeated A + high figures, part 2 = low figure + F#-A-F# ending
+
+  - name: main_melody            # again, ending with a walk down to F#
+    at: "15+3"                   # pickup A-B on the B string
+    parts: ["20"]
+
+  - name: trill_melody           # C#-A-E, D-E hammer/pull trill on the G string, then a scale down to F#
+    at: "25+2.75"                # pickup A-B on the D string
+    parts: ["29+3"]              # part 2 starts on the D-D pickup
+
+  - name: trill_melody           # same start, then F# (B string) / E (G string) call and response
+    at: "33+2.75"
+    parts: ["37+2.75"]
+
+  - name: high_trill_melody      # the trill melody moved up: E-F# trill + slides on the G string
+    at: "43+2.75"                # pickup A-B on the B/high E strings
+    parts: ["47+1.25"]           # part 2 = run up A-B-D-E-F# and F#/E rocking
+
+  - name: main_melody            # the falling figure returns, then a new answer phrase
+    at: "49+3"
+    parts: ["54"]
+
+  - name: g_string_solo          # free melody around D-E-F# on the G string, slides and hammer-ons;
+    at: "57+2"                   # starts on the A-B-D-E-F# run, ends sliding down the G string
+    parts: ["61+3", "65+3", "70+3"]
+
+  # ---- chord vamp: G - Bm / G - A6, strummed (Flanger_Distortion tone) ----
+  # 4-bar cycles; from bar 83 each cycle opens with a lick that ends on the next downbeat,
+  # so each part starts on its lick.
+  - name: g_bm_a_strum           # plain strumming
+    at: "75+3"                   # first G chords on beat 4
+    parts: ["80"]
+
+  - name: strum_and_bend_licks   # bend licks between the chords
+    at: "83+3"
+    parts: ["87+3", "91+1", "95+1"]
+
+  - name: strum_and_bend_licks
+    at: "99+1"
+    parts: ["103+1"]
+
+  - name: strum_and_run_licks    # licks run down from the high E string
+    at: "107+1"
+    parts: ["111+1.5", "115+1", "119+2", "123+1"]  # last part ends with the low B pulse and the 2-bar gap
+
+  # ---- second half (Clean tone): double stops over A - D / A - E, 8-bar cycles ----
+  - name: double_stop_melody     # E/G#, A and D double stops with single-note lines between
+    at: "130+1"                  # first E/G# after the gap
+    parts: ["136", "140"]
+
+  - name: double_stop_melody
+    at: "144"
+    parts: ["148", "152", "156"]
+
+  # ---- jam on the slide riff B-C#(slide) C# E C#-B(slide) B A on the D/G strings ----
+  # Each part starts on the riff, which leads into the next downbeat.
+  - name: slide_riff             # riff once, then 3 bars of E/G# stabs; 2nd half: riff, answer, A/D chords
+    at: "161+1"
+    parts: ["165+1", "169+1", "173+1"]
+
+  - name: long_slide_riff        # the riff with an E-F#-A lead-in, every other bar between E/G# stabs
+    at: "177+0.5"
+    parts: ["181+0.5", "185+0.5", "189+0.5"]
+
+  - name: slide_riff
+    at: "193+1"
+    parts: ["197+1", "201+1", "205+1"]
+
+  - name: long_slide_riff
+    at: "209+0.5"
+    parts: ["213+0.5", "217+0.5", "221+0.5"]
+
+  - name: long_slide_riff        # Distortion tone from bar 229
+    at: "225+1"
+    parts: ["229+0.5", "233+0.5", "237+0.5"]
+
+  - name: riff_outro             # E5 stabs, a line down from the high E string, last riff
+    at: "241+0.5"
+    parts: ["245+0.5"]
+
+  - name: noguitar               # end marker after the last note (new; the original had none at the end)
+    at: "250"
+    phrase: false

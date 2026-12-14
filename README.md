@@ -20,6 +20,9 @@ Songs:
   and 39 parts per chart (lead and bass). See the comments in `songs/dern-kala/structure.yaml`.
 - **Maria También**: 10 sections (Main Riff, Low Trill Riff, Descending Melody, B String Solo,
   Bm Chord Stabs) and 37 parts per chart (lead and bass). See `songs/maria-tambien/structure.yaml`.
+- **August Twelve**: lead only. 19 sections (Main Melody, Trill Melody, G String Solo, G Bm A Strum,
+  Strum And Bend/Run Licks, Double Stop Melody, Slide Riff, Long Slide Riff, Riff Outro) and 58 parts,
+  mostly 4 chart bars long because the chart's grid runs at ~170 BPM. See `songs/august-twelve/structure.yaml`.
 
 - **La Campanella (Liszt, arranged for guitar)**: generated from a piano MIDI by
   `songs/la-campanella/arrange.py` (reduction, fingering with tapping, FluidSynth nylon-guitar
